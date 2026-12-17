@@ -87,7 +87,7 @@ XX XX XX XX
 
 ## Notes
 
-- The speed values must be written as a 4-long sequence of 4-byte values with the final speed in the least significant byte; the motor goes through this sequence of speeds within 50ms.
+- The speed values must be written as 4-byte value with the final speed in the least significant byte; the motor goes through this sequence of 4 speeds within 50ms in order from most to least significant byte.
 - Speeds should be sent every 50ms while the motor is active.
 - If the motor speed is set to 0 for a few seconds, the device exits "start" mode and requires a new start command.
 - Standard BLE services are also exposed: Battery Level Service (`0x180F`) and Device Information Service (`0x180A`).
