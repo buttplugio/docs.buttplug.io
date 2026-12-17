@@ -10,7 +10,7 @@ config_identifier: null
 
 ## Introduction
 
-Satisfyer is a major manufacturer of BLE-controlled intimate devices. Their devices use custom 128-bit BLE service UUIDs and share a common protocol. Specifically documented from reverse engineering the Royal One, but the protocol applies across the product line.
+Satisfyer is a major manufacturer of BLE-controlled intimate devices. Their devices use custom 128-bit BLE service UUIDs and share a common protocol. Specifically documented from reverse engineering the Royal One and Double Wand-er, but the protocol applies across the product line.
 
 ## BLE Profile
 
@@ -78,17 +78,17 @@ Both pause (`0x03`) and stop (`0x07`) halt vibration and require a new start com
 **Write to `51361502` (motor value):**
 
 ```
-0x00 0x00 0x00 XX
+XX XX XX XX
 ```
 
 | Byte | Description | Range |
 |------|-------------|-------|
-| `0x00 0x00 0x00` | Padding (must be 4 bytes total) | Fixed |
 | `XX` | Speed | `0x00`-`0x64` (0-100) |
 
 ## Notes
 
-- The speed value must be written as a 4-byte value with the speed in the least significant byte.
+- The speed values must be written as a 4-long sequence of 4-byte values with the final speed in the least significant byte; the motor goes through this sequence of speeds within 50ms.
+- Speeds should be sent every 50ms while the motor is active.
 - If the motor speed is set to 0 for a few seconds, the device exits "start" mode and requires a new start command.
 - Standard BLE services are also exposed: Battery Level Service (`0x180F`) and Device Information Service (`0x180A`).
 
