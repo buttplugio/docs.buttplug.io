@@ -21,10 +21,12 @@ is used by Buttplug.
 ```
 
 Motor control lives under this service. Buttplug's configuration also
-lists the battery characteristic under 0x1400. On the related PowerBlow,
-battery and firmware are reported under the standard Battery (0x180F) and
-Device Information (0x180A) services, so the PowerShot's service layout
-for those two characteristics has not been confirmed on hardware.
+lists the battery characteristic under 0x1400, and KiirooLabs' Tri_Player
+reads and subscribes to it there too. The related PowerBlow differs: it
+reports battery and firmware under the standard Battery (0x180F) and
+Device Information (0x180A) services, and Tri_Player reads its battery
+from 0x180F. Where the PowerShot's firmware characteristic sits has not
+been confirmed on hardware.
 
 **Motor Control Characteristic UUID**
 ```
