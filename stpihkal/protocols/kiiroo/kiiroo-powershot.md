@@ -20,8 +20,11 @@ is used by Buttplug.
 00001400-0000-1000-8000-00805f9b34fb
 ```
 
-All characteristics listed here live under this service, including the
-standard battery and firmware characteristics.
+Motor control lives under this service. Buttplug's configuration also
+lists the battery characteristic under 0x1400. On the related PowerBlow,
+battery and firmware are reported under the standard Battery (0x180F) and
+Device Information (0x180A) services, so the PowerShot's service layout
+for those two characteristics has not been confirmed on hardware.
 
 **Motor Control Characteristic UUID**
 ```
@@ -40,12 +43,6 @@ standard battery and firmware characteristics.
 ```
 Read by the official app for its firmware display.
 
-**Device Name Characteristic UUID**
-```
-00002a01-0000-1000-8000-00805f9b34fb
-```
-Write-only in practice. The official app uses it to rename the toy.
-
 ## Motor Command
 
 Motor control is a 6 byte packet written to 0x1801:
@@ -59,9 +56,11 @@ Motor control is a 6 byte packet written to 0x1801:
 | 0 | Mode (see below) |
 | 1 | Pattern parameter, 0x00 in continuous mode |
 | 2 | Pattern parameter, 0x00 in continuous mode |
-| 3 | Left motor intensity, 0x00-0x64 (0-100) |
-| 4 | Right motor intensity, 0x00-0x64 (0-100) |
+| 3 | Motor 1 intensity, 0x00-0x64 (0-100) (Buttplug feature index 0) |
+| 4 | Motor 2 intensity, 0x00-0x64 (0-100) (Buttplug feature index 1) |
 | 5 | See note below |
+
+Which physical motor is motor 1 has not been confirmed.
 
 Byte 0 selects the mode. The official app defines the following modes:
 
@@ -86,14 +85,16 @@ threshold. Buttplug currently passes levels straight through, so low
 settings may do nothing on a real unit.
 
 Byte 5 is not fully understood. The official app always sends 0x14
-(20) in continuous mode, where Buttplug sends 0x00. Both are accepted
-by the hardware. Values other than 0x00 and 0x14 have not been
-reported.
+(20) in continuous mode, where Buttplug sends 0x00. Both appear to be
+accepted, since both the app and Buttplug drive the motors, but this
+has not been tested on hardware. Values other than 0x00 and 0x14 have
+not been reported.
 
 To stop the motors, the official app writes a single 0x00 byte (mode
 0x00, Stop) to 0x1801 instead of the full 6 byte packet. Buttplug
 instead sends the continuous mode packet with both motor intensities at
-0x00, which has the same effect.
+0x00. Both should stop the motors; the single-byte form has not been
+tested on hardware.
 
 ## Write Mode
 
