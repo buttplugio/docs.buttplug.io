@@ -79,6 +79,12 @@ Buttplug only uses continuous mode (0x01), with the two motor
 intensities in bytes 3 and 4. Intensity ranges from 0x00 (off) to
 0x64 (100%), matching the 0-100 scale the app uses for motor values.
 
+One practical note: the motors do not appear to spin below roughly
+40% intensity. KiirooLabs' Tri_Player driver maps its 1-100 API range
+to wire values 40-100 (zero stays off) to account for this startup
+threshold. Buttplug currently passes levels straight through, so low
+settings may do nothing on a real unit.
+
 Byte 5 is not fully understood. The official app always sends 0x14
 (20) in continuous mode, where Buttplug sends 0x00. Both are accepted
 by the hardware. Values other than 0x00 and 0x14 have not been
@@ -98,6 +104,8 @@ on other platforms. Buttplug writes with response.
 
 The packet layout and mode table were recovered from the official
 FeelConnect app (version 3.17.64) and are consistent with the Buttplug
-implementation, which has been in service since 2022. The role of byte
+implementation added in September 2025 by blackspherefollower. The
+startup-threshold observation comes from KiirooLabs' Tri_Player
+driver. The role of byte
 5, and whether the pattern modes carry their parameters in bytes 1-2,
 have not been verified against hardware.
