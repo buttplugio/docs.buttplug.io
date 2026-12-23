@@ -33,7 +33,12 @@ checked on one unit: hardware `PowerShot v1.2`, firmware `3.3.3`.
 | 0x1702 | read, write, notify |
 | 0x1501, 0x1502, 0x1701, 0x1802, 0x2A01 | write |
 
-The uses of 0x1501, 0x1502, 0x1701, 0x1702, 0x1802 and 0x2A01 are not known.
+In the official firmware (reported version `3.3.3`), 0x1701 and 0x1702
+are the firmware update characteristics (see Firmware Update below):
+0x1701 takes the image data and 0x1702 is the control characteristic,
+which reads `00` when idle. The uses of 0x1501, 0x1502, 0x1802 and
+0x2A01 are not known; they are not used for continuous vibration. Do not
+write to them blind.
 
 **Motor Control Characteristic UUID**
 ```
@@ -69,7 +74,10 @@ Motor control is a 6 byte packet written to 0x1801:
 | 4 | Motor 2 intensity, 0x00-0x64 (0-100) (Buttplug feature index 1) |
 | 5 | See note below |
 
-Which physical motor is motor 1 has not been confirmed.
+Which physical motor is motor 1 has not been confirmed. In firmware
+3.3.3 the two intensity bytes drive two independent motor channels (each
+its own PWM output with hardware ramping), not one shared level. This
+fits the measured result that the two motors start at different levels.
 
 Byte 0 selects the mode. The official app defines the following modes:
 
@@ -116,6 +124,27 @@ on other platforms. Buttplug writes with response.
 On the tested unit, 0x1801 lists write but not write without response,
 so write with response is the safe choice.
 
+## Physical Button
+
+The device has a button that runs the motors on its own. A short press
+starts vibration; a long hold switches the device off. While connected,
+the button does not notify on any characteristic, so software cannot see
+the press or tell that the motors are running from the button.
+
+In firmware 3.3.3 the button and the 0x1801 writes feed the same motor
+state, so a stop command on 0x1801 (mode 0x00, or both intensities at
+0x00) is expected to stop vibration that the button started. This was
+read from the firmware and not yet confirmed on hardware.
+
+## Firmware Update
+
+In firmware 3.3.3, 0x1701 and 0x1702 carry a standard ESP-IDF
+over-the-air update over NimBLE. 0x1701 takes the firmware image in
+chunks (write). 0x1702 is the control characteristic: a one byte command
+starts the update, and a read returns the current state (`00` when
+idle). The image is checked with a SHA-256 over its contents; no
+code-signing check was found, and the shipped image is not signed.
+
 ## Provenance
 
 The packet layout and mode table were recovered from the official
@@ -125,4 +154,8 @@ startup-threshold observation comes from KiirooLabs' Tri_Player
 driver. The role of byte
 5, and whether the pattern modes carry their parameters in bytes 1-2,
 have not been verified against hardware. The
-characteristic table was read from a PowerShot in December 2026.
+characteristic table was read from a PowerShot in December 2026. The two
+motor channels, the button behavior and the update characteristics were
+then read from the official firmware (reported version `3.3.3`), which
+also gives the model `PowerShot`, hardware `PowerShot v1.2` and firmware
+`3.3.3` in its Device Information service.
