@@ -27,7 +27,7 @@ The device advertises as `PowerBlow R1`.
 | 0x1600 | 0x1602 | read | Unknown, reads empty |
 | 0x1700 | 0x1701 | write | Unknown |
 | 0x1700 | 0x1702 | read, write, notify | Unknown, reads `00` |
-| 0x1900 | 0x1901 | read | Unknown, reads `00 00 00 00 00` |
+| 0x1900 | 0x1901 | read | Reads back the init value, see below |
 | 0x1900 | 0x1902 | write | Init, see below |
 | 0x1900 | 0x1903 | read, notify | Unknown, reads `00` |
 | 0x180F | 0x2A19 | read, notify | Battery, 1 byte, percentage |
@@ -122,14 +122,24 @@ connection without being put in pairing mode.
 ## LED
 
 The original notes give the format for 0x1601 as 4 bytes, `RR GG BB WW`,
-and suggest the last may be brightness. On the tested unit, `FF 00 00 00`
-and `00 FF 00 00` were accepted but the LED did not visibly change.
-Other values for the last byte have not been tested.
+and suggest the last may be brightness.
+
+Send the init command below first. Without it, the tested unit accepted
+LED writes but stayed blue. After it, `FF 00 00 00` showed red,
+`00 FF 00 FF` green and `00 00 FF FF` blue.
+
+The last byte does not need to be set: red showed with it at `00`.
+`00 00 00 FF` turned the LED off, so it did not act as a white channel.
 
 ## Init
 
 The original notes list an init command, `00 32 00 00 00` to 0x1902.
-Suction, release, buttons and battery all worked without it.
+Suction, release, buttons and battery all worked without it, but the
+LED did not change color until it was sent.
+
+0x1901 read `00 00 00 00 00` before the init command and
+`00 32 00 00 00` after it, so it appears to return the last value
+written to 0x1902.
 
 ## Provenance
 
