@@ -93,6 +93,10 @@ to wire values 40-100 (zero stays off) to account for this startup
 threshold. Buttplug currently passes levels straight through, so low
 settings may do nothing on a real unit.
 
+On one unit (hardware v1.2, firmware 3.3.3), tested unloaded in steps of
+5, motor 1 started between 20 and 25 and motor 2 between 30 and 35, so
+the threshold may vary between motors and units.
+
 Byte 5 is not fully understood. The official app always sends 0x14
 (20) in continuous mode, where Buttplug sends 0x00. Both appear to be
 accepted, since both the app and Buttplug drive the motors, but this
