@@ -20,13 +20,20 @@ is used by Buttplug.
 00001400-0000-1000-8000-00805f9b34fb
 ```
 
-Motor control lives under this service. Buttplug's configuration also
-lists the battery characteristic under 0x1400, and KiirooLabs' Tri_Player
-reads and subscribes to it there too. The related PowerBlow differs: it
-reports battery and firmware under the standard Battery (0x180F) and
-Device Information (0x180A) services, and Tri_Player reads its battery
-from 0x180F. Where the PowerShot's firmware characteristic sits has not
-been confirmed on hardware.
+Everything is under this one service, including battery and firmware.
+There is no separate Battery (0x180F) or Device Information (0x180A)
+service, unlike the related [PowerBlow](kiiroo-powerblow.md). This was
+checked on one unit: hardware `PowerShot v1.2`, firmware `3.3.3`.
+
+| Characteristic | Properties |
+|----------------|------------|
+| 0x1801 | write, notify |
+| 0x2A19 | read, notify |
+| 0x2A24, 0x2A25, 0x2A26, 0x2A27, 0x2A29 | read |
+| 0x1702 | read, write, notify |
+| 0x1501, 0x1502, 0x1701, 0x1802, 0x2A01 | write |
+
+The uses of 0x1501, 0x1502, 0x1701, 0x1702, 0x1802 and 0x2A01 are not known.
 
 **Motor Control Characteristic UUID**
 ```
@@ -102,6 +109,8 @@ tested on hardware.
 
 The official app writes with response on Android and without response
 on other platforms. Buttplug writes with response.
+On the tested unit, 0x1801 lists write but not write without response,
+so write with response is the safe choice.
 
 ## Provenance
 
@@ -111,4 +120,5 @@ implementation added in September 2025 by blackspherefollower. The
 startup-threshold observation comes from KiirooLabs' Tri_Player
 driver. The role of byte
 5, and whether the pattern modes carry their parameters in bytes 1-2,
-have not been verified against hardware.
+have not been verified against hardware. The
+characteristic table was read from a PowerShot in December 2026.
