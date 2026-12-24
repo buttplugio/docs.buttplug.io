@@ -69,7 +69,7 @@ services:
 
 There is no pairing, bonding, authentication or encryption, and nothing has to be written to start the stream. Connect, subscribe to `0xaa41`, and pressure data arrives.
 
-The official app scans for the `0xaa40` service UUID rather than for a name, so the advertised name is not load-bearing. The name `Perifit_o)` comes from the original report; the trailing bracket is genuine. In firmware update mode the device advertises as `Perifit_DFU` instead.
+The official app scans without a service filter and picks out devices by advertised name. It does a case-insensitive substring match against `Perifit`, `Urgo`, `Urg0`, `Perifit_DFU`, `Simple BLE`, `SimpleBLE` and `HHTrainer`. The name `Perifit_o)` comes from the original report; the trailing bracket is genuine. In firmware update mode the device advertises as `Perifit_DFU` instead.
 
 ## Sensor Data
 
